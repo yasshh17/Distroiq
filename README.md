@@ -4,7 +4,7 @@
 
 ### AI-Powered Operations Assistant for Distribution Companies
 
-**Ask plain English. Get instant answers from live operational data.**
+**Ask plain English. Explore simulated distribution scenarios.**
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-18.0+-61dafb?logo=react&logoColor=white)](https://react.dev/)
@@ -38,7 +38,7 @@
 
 ## Overview
 
-**DistroIQ** is a production-ready AI operations assistant that surfaces instant answers from live inventory, orders, customer, and supplier data using a single chat interface. Built for distribution teams that need real answers — not another dashboard to click through.
+**DistroIQ** is a full-stack AI operations prototype that generates simulated distribution-management responses through a streaming chat interface. It demonstrates authenticated Server-Sent Events, structured response rendering, caching, backend tests, and CI configuration.
 
 ### The Problem
 
@@ -49,14 +49,14 @@ Distribution operations teams spend hours hunting through ERP dashboards, spread
 
 ### The Solution
 
-DistroIQ replaces that with a single chat interface powered by Claude. Type a question, get a structured answer with tables, alerts, and actionable data — streamed in real time.
+DistroIQ explores that interaction through a single chat interface powered by Claude. Type a question and receive a simulated structured response with tables, alerts, and action suggestions streamed in real time.
 
 ```diff
 - Traditional ops: Open ERP → filter → export → analyze → repeat
-+ DistroIQ: "Which warehouses are above 85% capacity?" → instant structured answer
++ DistroIQ: "Which warehouses are above 85% capacity?" → simulated structured answer
 ```
 
-**Target Users:** Warehouse operations managers, supply chain directors, distribution ops teams, and procurement analysts who need fast, verifiable answers from live operational data.
+**Intended users:** Warehouse operations managers, supply-chain teams, and procurement analysts evaluating conversational operations workflows.
 
 ---
 
@@ -72,7 +72,7 @@ DistroIQ replaces that with a single chat interface powered by Claude. Type a qu
 - **Data tables** — warehouse comparisons, SKU breakdowns, order summaries
 - **Alert banners** — capacity alerts, stock critical warnings, supplier flags
 - **Email drafts** — AI-generated supplier reorder emails from a single query
-- **Source citations** — every response grounded in a named connected data source
+- **Source-shaped output** — responses can display named sample sources; live data connectors are not implemented
 
 ### **Enterprise Auth & Security**
 - **ES256 JWT verification** — asymmetric key verification via Supabase JWKS endpoint
@@ -80,10 +80,10 @@ DistroIQ replaces that with a single chat interface powered by Claude. Type a qu
 - **Full auth lifecycle** — signup, login, forgot password, reset password, delete account
 - **JWT-authenticated streaming** — Bearer token on every SSE request
 
-### **Production-Grade Interface**
+### **Operations Interface**
 - **Dark enterprise UI** — deep navy design system, Bloomberg Terminal aesthetic
 - **Tab-based navigation** — All · Inventory · Orders · Customers · Suppliers · Actions
-- **Session metadata** — Session ID, last updated timestamp, RAG ACTIVE status badge
+- **Session metadata** — Session ID and last-updated timestamp
 - **CMD+K command palette** — keyboard-first power user workflow
 - **Mobile responsive** — hamburger nav, scrollable tabs, single-column layout on mobile
 - **Keep-alive pings** — health ping every 10 minutes prevents Render free tier spin-down
@@ -366,8 +366,8 @@ const query = "Draft a reorder email to our supplier for SKU MO-7"
 // Response includes:
 // - Subject line
 // - Professional email body
-// - Reorder quantity based on live inventory data
-// - Sourced from: Order Management + Warehouse ERP
+// - Suggested reorder quantity based on simulated context
+// - Sample source labels such as Order Management or Warehouse ERP
 ```
 
 ---
@@ -486,15 +486,7 @@ distroiq/
 
 ## Performance
 
-### Application Metrics
-
-| Operation | Target | Measured | Optimization |
-|---|---|---|---|
-| **Time to First Byte** | < 200ms | ~150ms | Vercel edge functions |
-| **First Contentful Paint** | < 1.5s | ~1.2s | Code splitting, lazy loading |
-| **First streaming token** | < 2s | ~1.4s | FastAPI async + Uvicorn |
-| **Full response (simple query)** | < 5s | ~3.5s | LangChain astream() |
-| **JWT verification** | < 50ms | ~20ms | JWKS key caching |
+The repository does not currently contain a reproducible benchmark suite for page-load, streaming, response, or authentication latency. Add measured figures only with a documented environment, query set, and repeated test procedure.
 
 ### Optimizations Implemented
 
@@ -509,6 +501,12 @@ distroiq/
 - JWKS key caching — no repeated Supabase round-trips on every request
 - Uvicorn ASGI — handles concurrent SSE connections efficiently
 - Keep-alive health pings — prevents cold starts on Render free tier
+
+### Current limitations
+
+- The AI chain currently generates simulated operational data rather than querying connected inventory, order, customer, or supplier systems.
+- The RAG service is a placeholder and is not part of the active response path.
+- Source labels in generated responses are illustrative and should not be treated as verified citations.
 
 ---
 
