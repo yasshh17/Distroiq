@@ -80,8 +80,7 @@ function RightPanel() {
 
         <m.h2
           variants={itemUp}
-          className="mt-8 text-[24px] font-normal text-white/95"
-          style={{ fontFamily: "'Inter', sans-serif" }}
+          className="font-sans mt-8 text-[24px] font-normal text-white/95"
         >
           Built for distribution operations
         </m.h2>
@@ -157,8 +156,7 @@ function LoginForm() {
     >
       <m.h1
         variants={itemUp}
-        className="text-[36px] font-light text-white/95 tracking-tight"
-        style={{ fontFamily: "'Inter', sans-serif" }}
+        className="font-sans text-[36px] font-light text-white/95 tracking-tight"
       >
         Sign in to your account
       </m.h1>
@@ -186,8 +184,8 @@ function LoginForm() {
       <m.form variants={itemUp} onSubmit={handleSubmit} className="mt-8 space-y-5">
         {/* Email */}
         <m.div variants={itemUp} className="space-y-2">
-          <label className="font-grotesk block text-[11px] uppercase tracking-widest text-white/30">
-            Command Email
+          <label className="font-grotesk block text-[11px] uppercase tracking-widest text-white/50">
+            Email
           </label>
           <input
             type="email"
@@ -222,8 +220,8 @@ function LoginForm() {
         {/* Password */}
         <m.div variants={itemUp} className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="font-grotesk block text-[11px] uppercase tracking-widest text-white/30">
-              Access Key
+            <label className="font-grotesk block text-[11px] uppercase tracking-widest text-white/50">
+              Password
             </label>
             <Link
               href="/forgot-password"
@@ -251,8 +249,8 @@ function LoginForm() {
             onChange={(e) => setRemember(e.target.checked)}
             className="h-3.5 w-3.5 rounded border-white/20 bg-[#1f2a3d] accent-[#2563eb]"
           />
-          <span className="font-grotesk text-[11px] uppercase tracking-widest text-white/30">
-            Remember Terminal Session
+          <span className="font-grotesk text-[11px] uppercase tracking-widest text-white/50">
+            Remember me
           </span>
         </m.label>
 
@@ -336,7 +334,7 @@ export default function LoginPage() {
               <span className="font-grotesk text-[14px] font-bold text-white">DISTROIQ</span>
             </div>
             <span className="font-grotesk text-[11px] uppercase tracking-widest text-white/30">
-              ● Secure Session · TLS 1.5
+              ● Secure Session · TLS 1.3
             </span>
           </m.nav>
 

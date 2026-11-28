@@ -86,15 +86,15 @@ export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
         {step === 1 ? (
           <>
             <DialogHeader>
-              <div className="mb-1 flex h-10 w-10 items-center justify-center rounded-full bg-red-100">
-                <TriangleAlert className="h-5 w-5 text-red-600" />
+              <div className="mb-1 flex h-10 w-10 items-center justify-center rounded-full bg-[#ef4444]/10">
+                <TriangleAlert className="h-5 w-5 text-[#ef4444]" />
               </div>
-              <DialogTitle className="text-slate-800">
+              <DialogTitle className="text-white/95">
                 Delete your account
               </DialogTitle>
-              <DialogDescription className="text-[13.5px] leading-relaxed text-slate-500">
+              <DialogDescription className="text-[13.5px] leading-relaxed text-white/55">
                 This will permanently delete your account and all associated
-                data. <span className="font-semibold text-slate-700">This cannot be undone.</span>
+                data. <span className="font-semibold text-white/80">This cannot be undone.</span>
               </DialogDescription>
             </DialogHeader>
 
@@ -114,10 +114,10 @@ export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="text-slate-800">
+              <DialogTitle className="text-white/95">
                 Confirm deletion
               </DialogTitle>
-              <DialogDescription className="text-[13.5px] text-slate-500">
+              <DialogDescription className="text-[13.5px] text-white/55">
                 Enter your password to permanently delete your account.
               </DialogDescription>
             </DialogHeader>
@@ -125,7 +125,7 @@ export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
             <div className="space-y-1.5 py-2">
               <label
                 htmlFor="delete-confirm-password"
-                className="block font-mono text-[10.5px] font-semibold uppercase tracking-wider text-slate-500"
+                className="block font-mono text-[10.5px] font-semibold uppercase tracking-wider text-white/50"
               >
                 Password
               </label>
@@ -140,7 +140,7 @@ export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
               />
 
               {error !== null && (
-                <p className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-[12.5px] text-red-600">
+                <p className="rounded-[8px] border border-[#ef4444]/25 bg-[#ef4444]/10 px-3.5 py-2.5 text-[12.5px] text-[#ef4444]">
                   {error}
                 </p>
               )}
