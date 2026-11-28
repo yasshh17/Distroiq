@@ -62,3 +62,12 @@ next-env.d.ts
 *.log
 .turbo/
 .claude/
+
+# ── Request logs / load-test output ───────────────────────────────────
+backend/logs/
+scripts/load_test_results.jsonl
+
+# ── AI tooling runtime dirs ────────────────────────────────────────────
+.agents/
+.codex/
+.serena/

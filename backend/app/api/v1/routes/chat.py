@@ -2,7 +2,10 @@ import asyncio
 import hashlib
 import json
 import logging
+import time
 import uuid
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Annotated, AsyncGenerator
 
 from fastapi import APIRouter, Header, HTTPException, status
@@ -16,6 +19,73 @@ from app.services.ai.chain import stream_chat
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/chat", tags=["chat"])
+
+_LOG_DIR = Path(__file__).parents[4] / "logs"
+_LOG_FILE = _LOG_DIR / "chat_requests.jsonl"
+
+
+def _write_request_log(
+    request_id: str,
+    duration_ms: float,
+    outcome: str,
+    error_message: str | None,
+) -> None:
+    try:
+        _LOG_DIR.mkdir(exist_ok=True)
+        entry: dict = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "request_id": request_id,
+            "duration_ms": round(duration_ms, 2),
+            "outcome": outcome,
+        }
+        if error_message is not None:
+            entry["error_message"] = error_message
+        with _LOG_FILE.open("a") as f:
+            f.write(json.dumps(entry) + "\n")
+    except Exception:
+        pass
+
+
+async def _stream_with_logging(
+    inner: AsyncGenerator[str, None],
+    request_id: str,
+    start_time: float,
+) -> AsyncGenerator[str, None]:
+    outcome = "pending"  # resolved to success/error/timeout in finally
+    error_message: str | None = None
+    try:
+        async for line in inner:
+            yield line
+            if line.startswith("data: "):
+                try:
+                    data = json.loads(line[6:].strip())
+                    event_type = data.get("type")
+                    if event_type == "error":
+                        outcome = "error"
+                        error_message = data.get("message")
+                    elif event_type == "done" and outcome != "error":
+                        outcome = "success"
+                except (json.JSONDecodeError, AttributeError):
+                    pass
+    except Exception as exc:
+        outcome = "error"
+        error_message = str(exc)
+        logger.error("Unexpected error in stream wrapper: %s", exc)
+        try:
+            yield f"data: {json.dumps({'type': 'error', 'message': error_message})}\n\n"
+            yield f"data: {json.dumps({'type': 'done'})}\n\n"
+        except Exception:
+            pass
+    finally:
+        if outcome == "pending":
+            outcome = "error"
+            error_message = error_message or "stream closed without a done event"
+        if outcome == "error" and error_message and (
+            "timeout" in error_message.lower() or "timed out" in error_message.lower()
+        ):
+            outcome = "timeout"
+        duration_ms = (time.monotonic() - start_time) * 1000
+        _write_request_log(request_id, duration_ms, outcome, error_message)
 
 
 def _generate_cache_key(message: str, user_id: str) -> str:
@@ -83,6 +153,8 @@ async def chat_stream(
 ) -> StreamingResponse:
     user_id = _require_user(authorization)
     user_id_str = str(user_id)
+    request_id = str(uuid.uuid4())
+    start_time = time.monotonic()
 
     cache_key = _generate_cache_key(message, user_id_str)
     cache = await get_cache()
@@ -90,27 +162,20 @@ async def chat_stream(
 
     if cached_response and "lines" in cached_response:
         logger.info(f"Cache HIT for key: {cache_key[:20]}...")
-        return StreamingResponse(
-            _stream_from_cache(cached_response["lines"]),
-            media_type="text/event-stream",
-            headers={
-                "Cache-Control": "no-cache",
-                "X-Accel-Buffering": "no",
-                "Connection": "keep-alive",
-                "X-Cache-Status": "HIT",
-            },
-        )
+        inner: AsyncGenerator[str, None] = _stream_from_cache(cached_response["lines"])
+        cache_status = "HIT"
     else:
         logger.info(f"Cache MISS for key: {cache_key[:20]}...")
-        return StreamingResponse(
-            _stream_and_cache(message, user_id_str, cache_key),
-            media_type="text/event-stream",
-            headers={
-                "Cache-Control": "no-cache",
-                "X-Accel-Buffering": "no",
-                "Connection": "keep-alive",
-                "X-Cache-Status": "MISS",
-            },
-        )
+        inner = _stream_and_cache(message, user_id_str, cache_key)
+        cache_status = "MISS"
 
-
+    return StreamingResponse(
+        _stream_with_logging(inner, request_id, start_time),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+            "Connection": "keep-alive",
+            "X-Cache-Status": cache_status,
+        },
+    )

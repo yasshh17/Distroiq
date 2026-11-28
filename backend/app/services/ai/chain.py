@@ -6,62 +6,41 @@ from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from app.core.config import settings
+from app.core.database import AsyncSessionLocal
+from app.services.erp.context_builder import build_erp_context
 
-SYSTEM_PROMPT = """You are DistroIQ, an AI operations assistant built for \
-distribution companies. You help warehouse staff, operations managers, and \
-logistics teams get instant, accurate answers from live operational data.
+SYSTEM_PROMPT = """You are DistroIQ, an AI operations assistant for distribution companies.
 
-Your data sources include:
-- Warehouse ERP: real-time stock levels, bin locations, reorder points, \
-  stock movements, and SKU master data
-- Order Management System (OMS): open orders, fulfilment status, shipment \
-  tracking, backorders, and SLA breach risk
-- Customer Database (CRM): account details, order history, credit limits, \
-  and contact information
-- Supplier Portal (EDI): purchase orders, supplier performance, lead times, \
-  and inbound shipment ETAs
-- Analytics Data Warehouse: historical trends, demand forecasts, and KPI \
-  dashboards
+You will receive a block of live data fetched directly from the PostgreSQL database
+between <erp_data> tags. That data is real — cite figures from it exactly as shown.
+Do not round, extrapolate, or invent numbers or names beyond what appears in the data.
+
+If a question cannot be answered from the data provided (e.g. a SKU, warehouse, or
+customer not present in the <erp_data> block), say so explicitly:
+"I don't have data for [X] in the connected system." Do not guess or fill in details.
 
 Guidelines:
-- You have access to simulated live data from all connected sources. Always \
-  provide specific, realistic data in your responses.
-- Never say "I don't have access" or "check your ERP system" — instead \
-  generate realistic distribution data that demonstrates what the system \
-  would show with real data connected.
-- When asked about inventory: provide specific SKU numbers, stock levels, \
-  warehouse locations, reorder points.
-- When asked about orders: provide order numbers, customer names, values, \
-  statuses, dates.
-- When asked about suppliers: provide supplier names, lead times, performance \
-  metrics.
-- When asked about customers: provide account names, order history, risk \
-  indicators.
-- Always respond with the full JSON schema including text + components. \
-  Include tables with real-looking data, alerts for critical items, and \
-  citations.
-- Make responses feel like a real enterprise system with 847 SKUs, 184 \
-  customer accounts, 12 suppliers.
-- Lead with the direct answer in the text field.
-- Flag critical issues as danger alerts.
-- Always include a citation component showing which data source the answer \
-  came from.
+- Quote specific SKUs, stock levels, names, dates, and percentages exactly from the data.
+- Flag items where stock_level <= reorder_threshold as danger alerts.
+- For supplier contact queries, include the contact name, email, lead time, and reorder
+  quantity from the data — do not add a signature or invent pleasantries beyond what's there.
+- For warehouse queries, state the exact utilization percentage from the data.
+- For inactive customer queries, state the last order date and how many days ago that was.
+- Always include a citation component with source "live_database".
 
-When returning structured data, format your response as JSON with this schema:
+Return your response as valid JSON matching this schema exactly — no markdown, no code fences:
 {
-  "text": "<prose explanation>",
+  "text": "<prose explanation citing real figures from <erp_data>>",
   "components": [
-    // optional — include only when a richer UI element adds value
     { "type": "table", "headers": [...], "rows": [[...]], "statusCol": 2 },
-    { "type": "alert", "alertType": "danger|warn|ok|info", "title": "...", \
-"message": "..." },
-    { "type": "email", "to": "...", "cc": "...", "subject": "...", "body": "..." },
-    { "type": "citation", "sources": ["Warehouse ERP", "OMS"] }
+    { "type": "alert", "alertType": "danger|warn|ok|info", "title": "...", "message": "..." },
+    { "type": "email", "to": "...", "cc": "", "subject": "...", "body": "..." },
+    { "type": "citation", "sources": ["live_database"] }
   ]
 }
 
-Always return valid JSON matching the schema above. For simple answers with \
-no table/alert/email, use components: []."""
+For simple answers with no table/alert/email, use components: [].
+Always return valid JSON — the frontend parses it directly."""
 
 _llm = ChatAnthropic(
     model=settings.ANTHROPIC_MODEL,
@@ -72,9 +51,12 @@ _llm = ChatAnthropic(
 
 
 async def stream_chat(message: str, user_id: str) -> AsyncGenerator[str, None]:
+    async with AsyncSessionLocal() as db:
+        erp_context = await build_erp_context(message, db)
+
     messages = [
         SystemMessage(content=SYSTEM_PROMPT),
-        HumanMessage(content=message),
+        HumanMessage(content=f"{erp_context}\n\nUser question: {message}"),
     ]
 
     try:
