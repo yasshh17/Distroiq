@@ -52,6 +52,7 @@ app.add_middleware(
     allow_origins=[
         settings.FRONTEND_URL,
         "http://localhost:3000",
+        "http://localhost:3001",
         "https://distroiq.vercel.app",
         "https://*.vercel.app",
     ],

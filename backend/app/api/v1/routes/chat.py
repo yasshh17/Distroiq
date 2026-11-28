@@ -11,7 +11,6 @@ from typing import Annotated, AsyncGenerator
 from fastapi import APIRouter, Header, HTTPException, status
 from fastapi.responses import StreamingResponse
 
-from app.core.config import settings
 from app.core.redis import get_cache
 from app.core.security import AuthError, extract_user_id, verify_jwt
 from app.services.ai.chain import stream_chat
@@ -129,9 +128,6 @@ def _require_user(authorization: str | None) -> uuid.UUID:
         )
 
     token = authorization[len("bearer "):].strip()
-
-    logger.warning("Token received (first 50 chars): %s", token[:50])
-    logger.warning("JWT secret (first 10 chars): %s", settings.SUPABASE_JWT_SECRET[:10])
 
     try:
         payload = verify_jwt(token)

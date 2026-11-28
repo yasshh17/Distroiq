@@ -91,11 +91,7 @@ def upgrade() -> None:
             nullable=False,
         ),
         sa.Column("conversation_id", postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column(
-            "role",
-            sa.Enum("user", "assistant", name="message_role", create_type=False),
-            nullable=False,
-        ),
+        sa.Column("role", message_role_enum, nullable=False),
         sa.Column("content", sa.Text(), nullable=False),
         sa.Column(
             "created_at",
