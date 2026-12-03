@@ -238,14 +238,22 @@ export const useChatStore = create<ChatState>()((set, get) => ({
       } finally {
         void reader.cancel();
       }
-    } catch {
+    } catch (err) {
+      // fetch() rejects with TypeError only when the request never reached the
+      // backend; every other throw here carries the server's own message.
+      const detail =
+        err instanceof TypeError
+          ? `Couldn't reach the backend at ${process.env.NEXT_PUBLIC_API_URL ?? "(NEXT_PUBLIC_API_URL is unset)"}`
+          : err instanceof Error && err.message
+            ? err.message
+            : "Unknown error";
+
       set((s) => ({
         messages: s.messages.map((m) =>
           m.id === assistantId
             ? {
                 ...m,
-                content:
-                  "Sorry, I couldn't reach the server. Please try again.",
+                content: detail,
                 isStreaming: false,
                 isError: true,
               }

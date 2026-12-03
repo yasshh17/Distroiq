@@ -111,8 +111,8 @@ export default function DashboardPage() {
                       <div className="flex flex-col gap-2">
                         <AlertBanner
                           type="danger"
-                          title="Couldn't reach the server"
-                          message="The request failed. Check your connection or try again."
+                          title="Request failed"
+                          message={msg.content || "The request failed. Try again."}
                         />
                         {lastUserMsg && (
                           <button
