@@ -76,7 +76,7 @@ class Product(Base):
         default=uuid.uuid4,
         server_default=func.gen_random_uuid(),
     )
-    sku: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
+    sku: Mapped[str] = mapped_column(String(50), nullable=False, unique=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     category: Mapped[str | None] = mapped_column(String(100), nullable=True)
     unit_cost: Mapped[float] = mapped_column(Numeric(10, 2), nullable=False, default=0)
@@ -170,7 +170,7 @@ class Order(Base):
         server_default=func.gen_random_uuid(),
     )
     order_number: Mapped[str] = mapped_column(
-        String(50), nullable=False, unique=True, index=True
+        String(50), nullable=False, unique=True
     )
     customer_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
