@@ -4,6 +4,7 @@
 - Always read this entire file before starting any task
 - Check .claude/rules/ for the relevant rule file before writing code
 - Never run database migrations without explicit user confirmation
+- Any migration that creates a table must `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` in the same revision — the anon key is public, so a table without RLS is readable and writable by anyone with the project URL
 - Never commit secrets or .env files
 - Run `npm run build` after any frontend changes to catch type errors
 - Run `.venv/bin/python -c "from app.main import app; print('OK')"` after any backend changes
